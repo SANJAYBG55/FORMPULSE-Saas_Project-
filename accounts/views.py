@@ -57,7 +57,7 @@ def logout_view(request):
     """Handle user logout."""
     logout(request)
     messages.info(request, 'You have been logged out successfully.')
-    return redirect('surveys:landing')
+    return redirect('accounts:login')
 
 
 @login_required
