@@ -1,125 +1,71 @@
-# FormPulse - Feedback Collection Platform
+# FormPulse 📊
 
-A modern SaaS platform for creating surveys and collecting feedback, built with Django and MySQL.
+A modern SaaS platform for creating and managing feedback surveys with multi-tenant architecture and subscription-based pricing.
 
-## Features
+## 🎯 Overview
 
-- User authentication (register, login, profile management)
-- Create and manage surveys
-- Multiple question types (text, rating, multiple choice, yes/no)
-- Real-time analytics and response visualization
-- Export responses to CSV/JSON
-- Beautiful, responsive UI
-- Multi-tenant architecture
+FormPulse is a feedback collection platform that enables businesses to create custom surveys, collect responses, and analyze feedback data. Built with Django and MySQL, it features a clean interface and powerful backend architecture.
 
-## Tech Stack
+## ✨ Key Features
 
-- **Backend:** Django 5.0
+- **Multi-Tenant SaaS Architecture** - Isolated user data with secure authentication
+- **Tiered Subscription Plans** - FREE, PRO, and ENTERPRISE with different limits
+- **Survey Management** - Create, edit, publish, and manage surveys
+- **Multiple Question Types** - Text, textarea, rating, multiple choice, yes/no, email, number
+- **Public Survey Links** - Share surveys via unique URLs
+- **Response Analytics** - View and analyze survey responses
+- **Custom Branding** - Personalize surveys with company colors and branding
+- **Data Export** - Export responses to CSV and JSON formats
+- **User Profiles** - Manage account settings and view statistics
+- **Responsive Design** - Works on desktop and mobile devices
+
+## 🛠️ Tech Stack
+
+- **Backend:** Django 5.0.1, Python 3.13
 - **Database:** MySQL 8.0
-- **Frontend:** Django Templates + Tailwind CSS
-- **Charts:** Chart.js
+- **Frontend:** HTML, CSS, JavaScript
+- **Authentication:** Django Auth with custom User model
+- **Deployment Ready:** Configured for PythonAnywhere
 
-## Quick Start
+## 📦 Installation
 
-### Prerequisites
+1. Clone the repository
+2. Create virtual environment: `python -m venv venv`
+3. Activate venv: `.\venv\Scripts\activate` (Windows) or `source venv/bin/activate` (Linux/Mac)
+4. Install dependencies: `pip install -r requirements.txt`
+5. Create `.env` file with database credentials
+6. Run migrations: `python manage.py migrate`
+7. Create superuser: `python manage.py createsuperuser`
+8. Start server: `python manage.py runserver`
 
-- Python 3.10+
-- MySQL 8.0+
-- pip
+## 🎮 Demo Users
 
-### Installation
+- **Admin:** admin@example.com / admin@123
+- **Free Plan:** john@example.com / test123
+- **Pro Plan:** sarah@example.com / test123
+- **Enterprise:** mike@example.com / test123
 
-1. **Clone the repository**
-```bash
-cd formpulse
-```
+## 📈 Subscription Plans
 
-2. **Create virtual environment**
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
+| Plan | Surveys | Responses per Survey |
+|------|---------|---------------------|
+| FREE | 3 | 100 |
+| PRO | 50 | 1,000 |
+| ENTERPRISE | 999 | Unlimited |
 
-3. **Install dependencies**
-```bash
-pip install -r requirements.txt
-```
+## 🚀 Future Enhancements
 
-4. **Create MySQL database**
-```sql
-CREATE DATABASE CV_Saas_Platform CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'CV_Saas_User'@'localhost' IDENTIFIED BY 'CV_Saas@123';
-GRANT ALL PRIVILEGES ON CV_Saas_Platform.* TO 'CV_Saas_User'@'localhost';
-FLUSH PRIVILEGES;
-```
+- Payment integration (Stripe)
+- Email notifications
+- Advanced analytics with charts
+- Team collaboration features
+- API & webhooks
+- Survey templates
 
-5. **Run migrations**
-```bash
-python manage.py makemigrations accounts
-python manage.py makemigrations surveys
-python manage.py migrate
-```
+## 📝 License
 
-6. **Create superuser (optional)**
-```bash
-python manage.py createsuperuser
-```
+MIT License
 
-7. **Run development server**
-```bash
-python manage.py runserver
-```
+## 👨‍💻 Author
 
-8. **Visit the application**
-```
-http://127.0.0.1:8000
-```
-
-## Project Structure
-
-```
-formpulse/
-├── formpulse/          # Project configuration
-├── accounts/           # User authentication app
-├── surveys/            # Survey management app
-├── templates/          # Global templates
-├── static/             # Static files (CSS, JS)
-├── manage.py
-├── requirements.txt
-└── .env               # Environment variables
-```
-
-## API Endpoints
-
-### Authentication
-- `GET /accounts/login/` - Login page
-- `GET /accounts/register/` - Registration page
-- `GET /accounts/logout/` - Logout
-- `GET /accounts/profile/` - User profile
-
-### Surveys
-- `GET /dashboard/` - User dashboard
-- `GET /surveys/new/` - Create survey
-- `GET /surveys/<id>/` - Survey detail
-- `GET /surveys/<id>/edit/` - Edit survey
-- `GET /surveys/<id>/responses/` - View responses
-
-### Public
-- `GET /s/<slug>/` - Public survey form
-- `GET /s/<slug>/thanks/` - Thank you page
-
-## Environment Variables
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| SECRET_KEY | Django secret key | - |
-| DEBUG | Debug mode | True |
-| DB_NAME | Database name | CV_Saas_Platform |
-| DB_USER | Database user | CV_Saas_User |
-| DB_PASSWORD | Database password | CV_Saas@123 |
-| DB_HOST | Database host | localhost |
-| DB_PORT | Database port | 3306 |
-
-## License
-
-This project is for educational purposes.
+Sanjay B G
