@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit {{ survey.title }} - FormPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Back Link -->
+    <a href="{% url 'surveys:survey_detail' survey.pk %}" class="inline-flex items-center text-gray-600 hover:text-gray-900 mb-6">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        Back to Survey
+    </a>
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Edit Survey</h1>
+            <p class="text-gray-600 mt-1">Update your survey settings and manage questions</p>
+        </div>
+        <a href="{% url 'surveys:public_survey' survey.slug %}" target="_blank" class="btn-secondary">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+            </svg>
+            Preview Survey
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Survey Settings -->
+        <div class="lg:col-span-1">
+            <div class="card p-6 sticky top-24">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Survey Settings</h2>
+                <form method="POST" class="space-y-4">
+                    {% csrf_token %}
+
+                    <div>
+                        <label for="id_title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                        {{ form.title }}
+                    </div>
+
+                    <div>
+                        <label for="id_description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                        {{ form.description }}
+                    </div>
+
+                    <div>
+                        <label for="id_status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                        {{ form.status }}
+                    </div>
+
+                    <div>
+                        <label for="id_thank_you_message" class="block text-sm font-medium text-gray-700 mb-1">Thank You Message</label>
+                        {{ form.thank_you_message }}
+                    </div>
+
+                    <div>
+                        <label for="id_primary_color" class="block text-sm font-medium text-gray-700 mb-1">Brand Color</label>
+                        {{ form.primary_color }}
+                    </div>
+
+                    <button type="submit" class="btn-primary w-full">
+                        Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Questions Section -->
+        <div class="lg:col-span-2">
+            <div class="card overflow-hidden">
+                <div class="px-6 py-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-gray-900">Questions ({{ questions|length }})</h2>
+                </div>
+
+                <!-- Questions List -->
+                {% if questions %}
+                <div class="divide-y divide-gray-100" id="questions-list">
+                    {% for question in questions %}
+                    <div class="p-6 hover:bg-gray-50 transition-colors" data-question-id="{{ question.pk }}">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-start flex-1">
+                                <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center flex-shrink-0 mr-4">
+                                    <span class="text-sm font-semibold text-indigo-600">{{ forloop.counter }}</span>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2 mb-1">
+                                        <p class="font-medium text-gray-900">{{ question.text }}</p>
+                                        {% if question.is_required %}
+                                        <span class="text-xs text-red-500 font-medium">Required</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex items-center space-x-3 text-sm">
+                                        <span class="inline-flex items-center px-2 py-0.5 bg-gray-100 rounded text-xs font-medium text-gray-600">
+                                            {{ question.get_question_type_display }}
+                                        </span>
+                                        {% if question.options %}
+                                        <span class="text-gray-400">|</span>
+                                        <span class="text-gray-500">Options: {{ question.options|join:", " }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <form action="{% url 'surveys:question_delete' question.pk %}" method="POST" class="ml-4">
+                                {% csrf_token %}
+                                <button type="submit" onclick="return confirm('Delete this question?')"
+                                    class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="p-8 text-center">
+                    <div class="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <p class="text-gray-500 mb-2">No questions yet</p>
+                    <p class="text-gray-400 text-sm">Add your first question below</p>
+                </div>
+                {% endif %}
+
+                <!-- Add Question Form -->
+                <div class="p-6 bg-gray-50 border-t border-gray-100">
+                    <h3 class="text-md font-semibold text-gray-900 mb-4">Add New Question</h3>
+                    <form action="{% url 'surveys:question_add' survey.pk %}" method="POST" class="space-y-4">
+                        {% csrf_token %}
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Question Text <span class="text-red-500">*</span></label>
+                            {{ question_form.text }}
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Question Type</label>
+                                {{ question_form.question_type }}
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Placeholder (optional)</label>
+                                {{ question_form.placeholder }}
+                            </div>
+                        </div>
+
+                        <div id="options-container" class="hidden">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Options (one per line)</label>
+                            {{ question_form.options_text }}
+                        </div>
+
+                        <div class="flex items-center">
+                            {{ question_form.is_required }}
+                            <label for="id_is_required" class="ml-2 text-sm text-gray-700">Make this question required</label>
+                        </div>
+
+                        <button type="submit" class="btn-primary">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            Add Question
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Show/hide options field based on question type
+document.getElementById('question-type-select')?.addEventListener('change', function() {
+    const optionsContainer = document.getElementById('options-container');
+    if (this.value === 'CHOICE') {
+        optionsContainer.classList.remove('hidden');
+    } else {
+        optionsContainer.classList.add('hidden');
+    }
+});
+
+// Initial check
+const typeSelect = document.getElementById('question-type-select');
+if (typeSelect && typeSelect.value === 'CHOICE') {
+    document.getElementById('options-container')?.classList.remove('hidden');
+}
+</script>
+{% endblock %}

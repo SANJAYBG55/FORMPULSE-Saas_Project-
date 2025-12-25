@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ survey.title }} - FormPulse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: {{ survey.primary_color }};
+            box-shadow: 0 0 0 3px {{ survey.primary_color }}20;
+        }
+        .rating-option input:checked + label {
+            background: {{ survey.primary_color }};
+            color: white;
+            border-color: {{ survey.primary_color }};
+        }
+        .choice-option input:checked + label {
+            background: {{ survey.primary_color }}10;
+            border-color: {{ survey.primary_color }};
+            color: {{ survey.primary_color }};
+        }
+        .btn-submit {
+            background: {{ survey.primary_color }};
+        }
+        .btn-submit:hover {
+            filter: brightness(0.9);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen py-8 px-4">
+    <div class="max-w-2xl mx-auto">
+        <!-- Survey Card -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <!-- Header -->
+            <div class="p-8 text-center border-b border-gray-100" style="background: linear-gradient(135deg, {{ survey.primary_color }}10, {{ survey.primary_color }}05);">
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ survey.title }}</h1>
+                {% if survey.description %}
+                <p class="text-gray-600 max-w-lg mx-auto">{{ survey.description }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Form -->
+            <form method="POST" class="p-8">
+                {% csrf_token %}
+
+                <div class="space-y-8">
+                    {% for question in questions %}
+                    <div class="question-block">
+                        <label class="block text-lg font-medium text-gray-900 mb-4">
+                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-white text-sm font-bold mr-3" style="background: {{ survey.primary_color }};">{{ forloop.counter }}</span>
+                            {{ question.text }}
+                            {% if question.is_required %}
+                            <span class="text-red-500 ml-1">*</span>
+                            {% endif %}
+                        </label>
+
+                        {% if question.question_type == 'TEXT' %}
+                        <!-- Short Text -->
+                        <input type="text" name="question_{{ question.pk }}"
+                            class="form-input"
+                            placeholder="{{ question.placeholder|default:'Your answer' }}"
+                            {% if question.is_required %}required{% endif %}>
+
+                        {% elif question.question_type == 'TEXTAREA' %}
+                        <!-- Long Text -->
+                        <textarea name="question_{{ question.pk }}" rows="4"
+                            class="form-input resize-none"
+                            placeholder="{{ question.placeholder|default:'Your answer' }}"
+                            {% if question.is_required %}required{% endif %}></textarea>
+
+                        {% elif question.question_type == 'EMAIL' %}
+                        <!-- Email -->
+                        <input type="email" name="question_{{ question.pk }}"
+                            class="form-input"
+                            placeholder="{{ question.placeholder|default:'your@email.com' }}"
+                            {% if question.is_required %}required{% endif %}>
+
+                        {% elif question.question_type == 'NUMBER' %}
+                        <!-- Number -->
+                        <input type="number" name="question_{{ question.pk }}"
+                            class="form-input"
+                            placeholder="{{ question.placeholder|default:'0' }}"
+                            {% if question.is_required %}required{% endif %}>
+
+                        {% elif question.question_type == 'RATING' %}
+                        <!-- Rating (1-5) -->
+                        <div class="flex justify-center space-x-4">
+                            {% for i in "12345" %}
+                            <div class="rating-option">
+                                <input type="radio" name="question_{{ question.pk }}" value="{{ i }}"
+                                    id="q{{ question.pk }}_r{{ i }}" class="sr-only"
+                                    {% if question.is_required %}required{% endif %}>
+                                <label for="q{{ question.pk }}_r{{ i }}"
+                                    class="flex flex-col items-center justify-center w-16 h-16 rounded-xl border-2 border-gray-200 cursor-pointer transition-all hover:border-gray-300">
+                                    <span class="text-2xl font-bold">{{ i }}</span>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="flex justify-between text-sm text-gray-400 mt-2 px-4">
+                            <span>Not at all</span>
+                            <span>Very much</span>
+                        </div>
+
+                        {% elif question.question_type == 'YES_NO' %}
+                        <!-- Yes/No -->
+                        <div class="flex justify-center space-x-6">
+                            <div class="choice-option">
+                                <input type="radio" name="question_{{ question.pk }}" value="Yes"
+                                    id="q{{ question.pk }}_yes" class="sr-only"
+                                    {% if question.is_required %}required{% endif %}>
+                                <label for="q{{ question.pk }}_yes"
+                                    class="flex items-center justify-center px-8 py-4 rounded-xl border-2 border-gray-200 cursor-pointer transition-all hover:border-gray-300">
+                                    <svg class="w-6 h-6 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span class="font-medium">Yes</span>
+                                </label>
+                            </div>
+                            <div class="choice-option">
+                                <input type="radio" name="question_{{ question.pk }}" value="No"
+                                    id="q{{ question.pk }}_no" class="sr-only">
+                                <label for="q{{ question.pk }}_no"
+                                    class="flex items-center justify-center px-8 py-4 rounded-xl border-2 border-gray-200 cursor-pointer transition-all hover:border-gray-300">
+                                    <svg class="w-6 h-6 mr-2 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                    <span class="font-medium">No</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        {% elif question.question_type == 'CHOICE' %}
+                        <!-- Multiple Choice -->
+                        <div class="space-y-3">
+                            {% for option in question.options %}
+                            <div class="choice-option">
+                                <input type="radio" name="question_{{ question.pk }}" value="{{ option }}"
+                                    id="q{{ question.pk }}_o{{ forloop.counter }}" class="sr-only"
+                                    {% if question.is_required %}required{% endif %}>
+                                <label for="q{{ question.pk }}_o{{ forloop.counter }}"
+                                    class="flex items-center p-4 rounded-xl border-2 border-gray-200 cursor-pointer transition-all hover:border-gray-300">
+                                    <span class="w-5 h-5 rounded-full border-2 border-gray-300 mr-4 flex-shrink-0"></span>
+                                    <span class="font-medium">{{ option }}</span>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-8 text-gray-500">
+                        This survey has no questions yet.
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% if questions %}
+                <!-- Submit Button -->
+                <div class="mt-10 pt-8 border-t border-gray-100">
+                    <button type="submit" class="btn-submit w-full py-4 text-white font-semibold text-lg rounded-xl transition-all transform hover:scale-[1.02] active:scale-[0.98]">
+                        Submit Response
+                    </button>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-6">
+            <p class="text-gray-400 text-sm">
+                Powered by
+                <a href="/" class="text-indigo-600 font-medium hover:underline">FormPulse</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

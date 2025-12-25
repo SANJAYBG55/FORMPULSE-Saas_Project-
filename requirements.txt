@@ -1,0 +1,21 @@
+# FormPulse - Feedback Collection Platform
+# Django Requirements
+
+# Core Django
+Django==5.0.1
+
+# Database
+mysqlclient==2.2.3
+
+# Environment Variables
+python-dotenv==1.0.0
+
+# Image handling (for user avatars)
+Pillow==10.2.0
+
+# Development
+django-debug-toolbar==4.2.0
+
+# Production (optional)
+gunicorn==21.2.0
+whitenoise==6.6.0

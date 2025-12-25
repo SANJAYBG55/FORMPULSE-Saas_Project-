@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In - FormPulse{% endblock %}
+
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full">
+        <!-- Logo & Header -->
+        <div class="text-center mb-8">
+            <a href="{% url 'surveys:landing' %}" class="inline-flex items-center space-x-2 mb-6">
+                <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <span class="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">FormPulse</span>
+            </a>
+            <h2 class="text-3xl font-extrabold text-gray-900">Welcome back</h2>
+            <p class="mt-2 text-gray-600">Sign in to your account to continue</p>
+        </div>
+
+        <!-- Login Card -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+            <form method="POST" class="space-y-6">
+                {% csrf_token %}
+
+                <!-- Email -->
+                <div>
+                    <label for="id_username" class="block text-sm font-medium text-gray-700 mb-1">Email address</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.username.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Password -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="id_password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <a href="#" class="text-sm text-indigo-600 hover:underline">Forgot password?</a>
+                    </div>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.password.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Remember Me -->
+                <div class="flex items-center">
+                    <input type="checkbox" name="remember" class="h-4 w-4 text-indigo-600 border-gray-300 rounded">
+                    <label class="ml-2 text-sm text-gray-600">Remember me for 30 days</label>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full btn-primary py-3 text-lg font-semibold">
+                    Sign In
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="relative my-6">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-gray-200"></div>
+                </div>
+                <div class="relative flex justify-center text-sm">
+                    <span class="px-4 bg-white text-gray-500">New to FormPulse?</span>
+                </div>
+            </div>
+
+            <!-- Register Link -->
+            <a href="{% url 'accounts:register' %}" class="w-full inline-block text-center py-3 border-2 border-gray-200 rounded-xl text-gray-700 font-medium hover:border-indigo-500 hover:text-indigo-600 transition-colors">
+                Create an account
+            </a>
+        </div>
+
+        <!-- Security Note -->
+        <div class="mt-6 text-center">
+            <div class="inline-flex items-center text-sm text-gray-500">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                </svg>
+                Secured with SSL encryption
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

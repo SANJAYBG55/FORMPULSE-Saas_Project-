@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings - FormPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Settings</h1>
+        <p class="text-gray-600 mt-1">Manage your account preferences</p>
+    </div>
+
+    <div class="space-y-6">
+        <!-- Account Settings -->
+        <div class="card p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Account</h2>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between py-3 border-b border-gray-100">
+                    <div>
+                        <p class="font-medium text-gray-900">Email Address</p>
+                        <p class="text-sm text-gray-500">{{ user.email }}</p>
+                    </div>
+                    <span class="text-sm text-gray-400">Cannot be changed</span>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-100">
+                    <div>
+                        <p class="font-medium text-gray-900">Password</p>
+                        <p class="text-sm text-gray-500">Last changed: Never</p>
+                    </div>
+                    <a href="{% url 'accounts:change_password' %}" class="btn-secondary text-sm py-2 px-4">
+                        Change Password
+                    </a>
+                </div>
+                <div class="flex items-center justify-between py-3">
+                    <div>
+                        <p class="font-medium text-gray-900">Profile</p>
+                        <p class="text-sm text-gray-500">Update your personal information</p>
+                    </div>
+                    <a href="{% url 'accounts:profile' %}" class="btn-secondary text-sm py-2 px-4">
+                        Edit Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Plan Settings -->
+        <div class="card p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Subscription</h2>
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="font-medium text-gray-900">Current Plan</p>
+                    <p class="text-sm text-gray-500">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                            {% if user.plan == 'PRO' %}bg-indigo-100 text-indigo-700
+                            {% elif user.plan == 'ENTERPRISE' %}bg-purple-100 text-purple-700
+                            {% else %}bg-gray-100 text-gray-700{% endif %}">
+                            {{ user.get_plan_display }}
+                        </span>
+                        - {{ user.get_survey_limit }} surveys, {{ user.get_response_limit }} responses per survey
+                    </p>
+                </div>
+                {% if user.plan == 'FREE' %}
+                <a href="#" class="btn-primary text-sm py-2 px-4">
+                    Upgrade to Pro
+                </a>
+                {% else %}
+                <a href="#" class="btn-secondary text-sm py-2 px-4">
+                    Manage Subscription
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Notification Settings -->
+        <div class="card p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Notifications</h2>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between py-3 border-b border-gray-100">
+                    <div>
+                        <p class="font-medium text-gray-900">Email Notifications</p>
+                        <p class="text-sm text-gray-500">Receive email when you get new responses</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" checked class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                    </label>
+                </div>
+                <div class="flex items-center justify-between py-3">
+                    <div>
+                        <p class="font-medium text-gray-900">Weekly Summary</p>
+                        <p class="text-sm text-gray-500">Get a weekly summary of your survey performance</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data & Privacy -->
+        <div class="card p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Data & Privacy</h2>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between py-3 border-b border-gray-100">
+                    <div>
+                        <p class="font-medium text-gray-900">Export All Data</p>
+                        <p class="text-sm text-gray-500">Download all your surveys and responses</p>
+                    </div>
+                    <button class="btn-secondary text-sm py-2 px-4">
+                        Export Data
+                    </button>
+                </div>
+                <div class="flex items-center justify-between py-3">
+                    <div>
+                        <p class="font-medium text-red-600">Delete Account</p>
+                        <p class="text-sm text-gray-500">Permanently delete your account and all data</p>
+                    </div>
+                    <form action="{% url 'accounts:delete_account' %}" method="POST" onsubmit="return confirm('Are you sure? This action cannot be undone.');">
+                        {% csrf_token %}
+                        <button type="submit" class="px-4 py-2 text-sm text-red-600 border border-red-200 rounded-lg hover:bg-red-50">
+                            Delete Account
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

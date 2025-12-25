@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - FormPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">My Profile</h1>
+        <p class="text-gray-600 mt-1">Manage your account settings and preferences</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Sidebar Stats -->
+        <div class="lg:col-span-1 space-y-6">
+            <!-- Profile Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 text-center">
+                <div class="w-20 h-20 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full mx-auto flex items-center justify-center mb-4">
+                    <span class="text-3xl font-bold text-white">{{ user.username.0|upper }}</span>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900">{{ user.get_full_name|default:user.username }}</h3>
+                <p class="text-gray-500">{{ user.email }}</p>
+                <div class="mt-4">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+                        {% if user.plan == 'PRO' %}bg-indigo-100 text-indigo-700
+                        {% elif user.plan == 'ENTERPRISE' %}bg-purple-100 text-purple-700
+                        {% else %}bg-gray-100 text-gray-700{% endif %}">
+                        {{ user.get_plan_display }} Plan
+                    </span>
+                </div>
+            </div>
+
+            <!-- Stats Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h4 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Statistics</h4>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">Surveys Created</span>
+                        <span class="text-xl font-bold text-gray-900">{{ total_surveys }}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">Total Responses</span>
+                        <span class="text-xl font-bold text-gray-900">{{ total_responses }}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">Survey Limit</span>
+                        <span class="text-xl font-bold text-gray-900">{{ total_surveys }}/{{ user.get_survey_limit }}</span>
+                    </div>
+                </div>
+
+                {% if user.plan == 'FREE' %}
+                <div class="mt-6 pt-4 border-t border-gray-100">
+                    <a href="#" class="btn-primary w-full text-center py-2">
+                        Upgrade to Pro
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Quick Links -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h4 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Quick Links</h4>
+                <nav class="space-y-2">
+                    <a href="{% url 'surveys:dashboard' %}" class="flex items-center px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors">
+                        <svg class="w-5 h-5 mr-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                        </svg>
+                        Dashboard
+                    </a>
+                    <a href="{% url 'accounts:change_password' %}" class="flex items-center px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors">
+                        <svg class="w-5 h-5 mr-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
+                        </svg>
+                        Change Password
+                    </a>
+                    <a href="{% url 'accounts:logout' %}" class="flex items-center px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                        </svg>
+                        Sign Out
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+                <h3 class="text-xl font-semibold text-gray-900 mb-6">Edit Profile</h3>
+
+                <form method="POST" class="space-y-6">
+                    {% csrf_token %}
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="id_first_name" class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div>
+                            <label for="id_last_name" class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                            {{ form.last_name }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="id_username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                        {{ form.username }}
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                        <input type="email" value="{{ user.email }}" disabled class="form-input bg-gray-50 cursor-not-allowed">
+                        <p class="mt-1 text-sm text-gray-500">Email cannot be changed</p>
+                    </div>
+
+                    <div>
+                        <label for="id_company_name" class="block text-sm font-medium text-gray-700 mb-1">Company Name</label>
+                        {{ form.company_name }}
+                    </div>
+
+                    <div class="pt-4 border-t border-gray-100">
+                        <button type="submit" class="btn-primary px-8 py-2">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="mt-8 bg-white rounded-2xl shadow-sm border border-red-100 p-8">
+                <h3 class="text-xl font-semibold text-red-600 mb-2">Danger Zone</h3>
+                <p class="text-gray-600 mb-6">Once you delete your account, there is no going back. Please be certain.</p>
+
+                <form method="POST" action="{% url 'accounts:delete_account' %}" onsubmit="return confirm('Are you sure you want to delete your account? This action cannot be undone.');">
+                    {% csrf_token %}
+                    <button type="submit" class="px-6 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors">
+                        Delete Account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Responses - {{ survey.title }} - FormPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Back Link -->
+    <a href="{% url 'surveys:survey_detail' survey.pk %}" class="inline-flex items-center text-gray-600 hover:text-gray-900 mb-6">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        Back to Survey
+    </a>
+
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">{{ survey.title }}</h1>
+            <p class="text-gray-600 mt-1">{{ total_responses }} response{% if total_responses != 1 %}s{% endif %} collected</p>
+        </div>
+        <div class="flex items-center space-x-3 mt-4 md:mt-0">
+            <a href="{% url 'surveys:export_csv' survey.pk %}" class="btn-secondary">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                Export CSV
+            </a>
+            <a href="{% url 'surveys:export_json' survey.pk %}" class="btn-secondary">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                Export JSON
+            </a>
+        </div>
+    </div>
+
+    {% if total_responses > 0 %}
+    <!-- Analytics Section -->
+    <div class="mb-8">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Analytics Overview</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% for stat in analytics %}
+            <div class="card p-6">
+                <h3 class="font-medium text-gray-900 mb-4">{{ stat.question.text }}</h3>
+
+                {% if stat.type == 'rating' %}
+                <!-- Rating Analytics -->
+                <div class="flex items-center mb-4">
+                    <div class="text-4xl font-bold text-indigo-600 mr-3">{{ stat.average }}</div>
+                    <div>
+                        <div class="flex items-center">
+                            {% for i in "12345" %}
+                            <svg class="w-5 h-5 {% if forloop.counter <= stat.average %}text-yellow-400{% else %}text-gray-300{% endif %}"
+                                fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                            </svg>
+                            {% endfor %}
+                        </div>
+                        <p class="text-sm text-gray-500 mt-1">Average rating from {{ stat.total }} responses</p>
+                    </div>
+                </div>
+                <!-- Rating Distribution -->
+                {% if stat.distribution %}
+                <div class="space-y-2">
+                    {% for rating, data in stat.distribution.items %}
+                    <div class="flex items-center text-sm">
+                        <span class="w-8 text-gray-600">{{ rating }}</span>
+                        <div class="flex-1 mx-3 h-4 bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-indigo-500 rounded-full" style="width: {{ data.percent }}%"></div>
+                        </div>
+                        <span class="w-12 text-right text-gray-500">{{ data.count }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% elif stat.type == 'choice' %}
+                <!-- Choice Analytics -->
+                <div class="space-y-3">
+                    {% for item in stat.data %}
+                    <div>
+                        <div class="flex items-center justify-between text-sm mb-1">
+                            <span class="text-gray-700">{{ item.label }}</span>
+                            <span class="text-gray-500">{{ item.count }} ({{ item.percent }}%)</span>
+                        </div>
+                        <div class="h-3 bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-green-500 rounded-full transition-all" style="width: {{ item.percent }}%"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% else %}
+                <!-- Text Responses -->
+                <div class="space-y-2 max-h-48 overflow-y-auto">
+                    {% for answer in stat.answers %}
+                    <div class="p-3 bg-gray-50 rounded-lg text-sm text-gray-700">
+                        "{{ answer }}"
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-500 text-sm">No responses yet</p>
+                    {% endfor %}
+                    {% if stat.total > 10 %}
+                    <p class="text-sm text-gray-400 text-center pt-2">Showing 10 of {{ stat.total }} responses</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Individual Responses -->
+    <div class="card overflow-hidden">
+        <div class="px-6 py-4 bg-gray-50 border-b border-gray-100">
+            <h2 class="text-lg font-semibold text-gray-900">Individual Responses</h2>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50 border-b border-gray-100">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                            Submitted
+                        </th>
+                        {% for question in questions %}
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider max-w-xs truncate">
+                            {{ question.text|truncatechars:30 }}
+                        </th>
+                        {% endfor %}
+                        <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for response in page_obj %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ response.submitted_at|naturaltime }}
+                        </td>
+                        {% for question in questions %}
+                        <td class="px-6 py-4 text-sm text-gray-700 max-w-xs truncate">
+                            {% for answer in response.answers.all %}
+                            {% if answer.question.pk == question.pk %}
+                            {{ answer.value|truncatechars:50 }}
+                            {% endif %}
+                            {% empty %}
+                            <span class="text-gray-400">-</span>
+                            {% endfor %}
+                        </td>
+                        {% endfor %}
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm">
+                            <a href="{% url 'surveys:response_detail' response.pk %}" class="text-indigo-600 hover:underline">
+                                View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+            <p class="text-sm text-gray-500">
+                Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} responses
+            </p>
+            <nav class="flex items-center space-x-2">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="px-3 py-1 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-100">
+                    Previous
+                </a>
+                {% endif %}
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="px-3 py-1 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-100">
+                    Next
+                </a>
+                {% endif %}
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="card p-12 text-center">
+        <div class="w-20 h-20 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"></path>
+            </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-900 mb-2">No responses yet</h2>
+        <p class="text-gray-500 mb-8 max-w-md mx-auto">
+            Share your survey to start collecting feedback. Responses will appear here as they come in.
+        </p>
+        <div class="flex items-center justify-center space-x-4">
+            <a href="{% url 'surveys:survey_detail' survey.pk %}" class="btn-primary">
+                Share Survey
+            </a>
+            <a href="{% url 'surveys:public_survey' survey.slug %}" target="_blank" class="btn-secondary">
+                Preview Survey
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
